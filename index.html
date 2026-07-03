@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>듀오 잔소리 감지</title>
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <main id="app">
+    <!-- ===== 0단계: 동의 / 안내 ===== -->
+    <section id="screen-consent" class="screen active">
+      <div class="consent-wrap">
+        <div class="consent-owl">🦉</div>
+        <h1 class="consent-title">듀오가 지켜보고 있어요</h1>
+        <div class="consent-body">
+          <p>공부하다 <b>폰을 보거나(고개 숙임)</b> <b>졸면</b><br />듀오링고가 잔소리를 시작합니다.</p>
+          <p>먼저 정확한 감지를 위해 <b>3초 보정</b>이 필요해요.<br />버튼을 누르면 카메라 권한을 요청합니다.</p>
+          <p class="consent-privacy">
+            촬영된 영상은 감지를 위해서만 사용되며,<br />
+            브라우저 밖으로 전송·저장되지 않습니다.
+          </p>
+          <p class="consent-ios">
+            📱 아이폰·아이패드는 <b>무음 모드를 꺼주세요.</b><br />
+            무음 모드에서는 BGM이 재생되지 않습니다.
+          </p>
+        </div>
+        <button id="consentBtn" class="btn btn-primary consent-btn">
+          동의합니다 (카메라 시작)
+        </button>
+        <p id="consentError" class="consent-error" hidden></p>
+      </div>
+    </section>
+
+    <!-- ===== 1단계: 캘리브레이션(보정) ===== -->
+    <section id="screen-calibration" class="screen">
+      <div class="calib-wrap">
+        <h1 class="calib-title">눈을 뜨고 정면을 바라봐 주세요</h1>
+
+        <div id="calibCameraSlot" class="camera-slot">
+          <!-- 카메라 컨테이너가 JS로 이 자리에 들어옵니다 -->
+          <div id="cameraContainer" class="camera-container">
+            <video id="sourceVideo" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+          </div>
+        </div>
+
+        <div class="calib-count-wrap">
+          <span id="calibCount" class="calib-count">3</span>
+          <p class="calib-sub">졸음 기준값 · 고개 각도 기준값을 함께 측정 중…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2단계: 메인 감지 ===== -->
+    <section id="screen-detection" class="screen">
+      <div class="detect-wrap">
+        <header class="detect-header">
+          <span class="detect-badge">🦉 감지 중</span>
+          <span class="detect-count">잔소리 <b id="countValue">0</b>회</span>
+        </header>
+
+        <div class="detect-stage">
+          <div id="detectCameraSlot" class="camera-slot"></div>
+        </div>
+
+        <div class="detect-status ok" id="statusBox">
+          <span id="statusText">정상</span>
+          <span id="angleText" class="detect-angle"></span>
+        </div>
+        <p class="detect-hint">
+          고개를 숙이거나 눈을 감으면 듀오가 나타납니다. 다시 정면을 보면 사라져요.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 듀오 잔소리 오버레이 (전체 화면 고정) ===== -->
+  <div id="duoOverlay" class="duo-overlay" hidden>
+    <div id="duoBox" class="duo-box">
+      <img id="duoImg" class="duo-img" alt="듀오링고" />
+      <!-- 이미지 파일이 없을 때 대신 보여줄 안내 -->
+      <div id="duoFallback" class="duo-fallback" hidden>
+        <span class="duo-fallback-emoji">🦉</span>
+        <span id="duoFallbackText" class="duo-fallback-text"></span>
+      </div>
+    </div>
+    <!-- 3회 이상일 때 뜨는 자막 -->
+    <div id="duoSubtitle" class="duo-subtitle" hidden></div>
+    <button id="audioBtn" class="duo-audio-btn" hidden>🔊 소리가 안 나요? 눌러서 켜기</button>
+  </div>
+
+  <!-- MediaPipe Face Mesh (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="script.js?v=1"></script>
+</body>
+</html>
